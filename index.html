@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="ZN HUB — One Platform. Endless Possibilities.">
+  <title>ZN HUB — One Platform</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233985ff'/%3E%3Ctext x='32' y='46' font-size='38' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EZ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar" aria-label="Main">
+      <a href="#/home" class="brand">
+        <span class="brand-icon" aria-hidden="true">Z</span>
+        <span>ZN <b>HUB</b></span>
+      </a>
+
+      <div class="sidebar-label" data-i18n="menu_label">MENYU</div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="#/home" data-route="home">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span data-i18n="nav_home">Bosh sahifa</span>
+        </a>
+        <a class="nav-link" href="#/modules" data-route="modules">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span data-i18n="nav_modules">Barcha modullar</span>
+        </a>
+        <a class="nav-link" href="#/library" data-route="library">
+          <span class="nav-icon" aria-hidden="true">★</span>
+          <span data-i18n="nav_library">Kutubxona</span>
+        </a>
+        <a class="nav-link" href="#/settings" data-route="settings">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span data-i18n="nav_settings">Sozlamalar</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="system_online">Tizim ishlayapti</span>
+        </div>
+        <div class="version">ZN HUB · v1.1</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" type="button"
+                aria-label="Menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+
+        <div class="breadcrumb">
+          <span>ZN HUB</span>
+          <span class="breadcrumb-divider">/</span>
+          <b id="breadcrumbCurrent">…</b>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-button lang-button" id="langToggle" type="button">UZ</button>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Theme">◐</button>
+        </div>
+      </header>
+
+      <div class="app-content" id="appContent">
+        <div class="loading">ZN HUB…</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>ZN HUB ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</noscript>
+</body>
+</html>

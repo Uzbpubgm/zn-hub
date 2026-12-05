@@ -72,7 +72,7 @@
       mod_translate_desc: "Til va tarjima manbalari.",
       mod_docs_desc: "So‘z va belgilarni sanash.",
       mod_create_desc: "Matnni formatlash va tozalash.",
-      mod_dev_desc: "Dasturchilar uchun vositalar.",
+      mod_dev_desc: "JSON, Base64 va URL vositalari.",
       mod_life_desc: "Kundalik hisob-kitob kalkulyatori.",
       mod_voice_desc: "Ovoz bilan ishlash vositalari.",
       mod_name_desc: "Username generatori.",
@@ -98,7 +98,10 @@
       ai_title: "AI katalogi",
       ai_note: "Tashqi xizmatlar. Bepul reja va limitlar o‘zgarishi mumkin, saytda tekshiring.",
       cat_chat: "Suhbat", cat_image: "Rasm", cat_audio: "Ovoz", cat_study: "O‘qish", cat_dev: "Dasturlash",
-      tag_free: "Bepul reja bor"
+      tag_free: "Bepul reja bor",
+      dev_title: "Dasturchi vositalari", dev_ph: "Matn yoki JSON kiriting...",
+      dev_format: "Formatlash", dev_minify: "Siqish", dev_encode: "Kodlash", dev_decode: "Dekodlash",
+      dev_invalid: "Kiritilgan ma’lumot noto‘g‘ri."
     },
 
     en: {
@@ -136,7 +139,7 @@
       mod_translate_desc: "Language and translation resources.",
       mod_docs_desc: "Count words and characters.",
       mod_create_desc: "Format and clean up text.",
-      mod_dev_desc: "Tools for developers.",
+      mod_dev_desc: "JSON, Base64 and URL tools.",
       mod_life_desc: "Calculator for everyday math.",
       mod_voice_desc: "Voice and audio tools.",
       mod_name_desc: "Username generator.",
@@ -162,7 +165,10 @@
       ai_title: "AI Directory",
       ai_note: "External services. Free plans and limits may change, check on the site.",
       cat_chat: "Chat", cat_image: "Image", cat_audio: "Audio", cat_study: "Study", cat_dev: "Dev",
-      tag_free: "Free plan"
+      tag_free: "Free plan",
+      dev_title: "Developer Tools", dev_ph: "Enter text or JSON...",
+      dev_format: "Format", dev_minify: "Minify", dev_encode: "Encode", dev_decode: "Decode",
+      dev_invalid: "The input is invalid."
     },
 
     ru: {
@@ -200,7 +206,7 @@
       mod_translate_desc: "Языковые и переводческие ресурсы.",
       mod_docs_desc: "Подсчёт слов и символов.",
       mod_create_desc: "Форматирование и очистка текста.",
-      mod_dev_desc: "Инструменты для разработчиков.",
+      mod_dev_desc: "Инструменты JSON, Base64 и URL.",
       mod_life_desc: "Калькулятор для повседневных расчётов.",
       mod_voice_desc: "Инструменты для работы со звуком.",
       mod_name_desc: "Генератор имён пользователя.",
@@ -226,7 +232,10 @@
       ai_title: "Каталог ИИ",
       ai_note: "Внешние сервисы. Бесплатные планы и лимиты могут меняться, проверяйте на сайте.",
       cat_chat: "Чат", cat_image: "Фото", cat_audio: "Звук", cat_study: "Учёба", cat_dev: "Разработка",
-      tag_free: "Есть бесплатный план"
+      tag_free: "Есть бесплатный план",
+      dev_title: "Инструменты разработчика", dev_ph: "Введите текст или JSON...",
+      dev_format: "Форматировать", dev_minify: "Сжать", dev_encode: "Кодировать", dev_decode: "Декодировать",
+      dev_invalid: "Введённые данные неверны."
     }
   };
 
@@ -440,8 +449,8 @@
       keywords: "word counter so'z hisoblagich счётчик слов count" },
     { id: "create", name: "ZN CREATE", icon: "✎", status: "active", tool: renderFormatterTool,
       keywords: "text formatter uppercase lowercase matn форматирование" },
-    { id: "dev", name: "ZN DEV", icon: "⌘", status: "planned",
-      keywords: "developer code dasturlash разработка" },
+    { id: "dev", name: "ZN DEV", icon: "⌘", status: "active", tool: renderDevTool,
+      keywords: "developer code json base64 url encode decode dasturlash разработка" },
     { id: "life", name: "ZN LIFE", icon: "◎", status: "active", tool: renderCalculatorTool,
       keywords: "calculator kalkulyator калькулятор math" },
     { id: "voice", name: "ZN VOICE", icon: "♫", status: "planned",
@@ -1119,6 +1128,121 @@
     $("#nameGo", box).addEventListener("click", run);
     input.addEventListener("keydown", event => { if (event.key === "Enter") run(); });
     copyAll.addEventListener("click", () => copyText(current.join("\n")));
+  }
+
+  /* ---------- ZN DEV — Developer Tools ---------- */
+
+  function toBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return btoa(binary);
+  }
+
+  function fromBase64(text) {
+    const binary = atob(text.replace(/\s+/g, ""));
+    const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  const DEV_MODES = {
+    json: {
+      label: "JSON",
+      ops: [["format", "dev_format"], ["minify", "dev_minify"]],
+      run: (op, text) => op === "format"
+        ? JSON.stringify(JSON.parse(text), null, 2)
+        : JSON.stringify(JSON.parse(text))
+    },
+    base64: {
+      label: "Base64",
+      ops: [["encode", "dev_encode"], ["decode", "dev_decode"]],
+      run: (op, text) => (op === "encode" ? toBase64(text) : fromBase64(text))
+    },
+    url: {
+      label: "URL",
+      ops: [["encode", "dev_encode"], ["decode", "dev_decode"]],
+      run: (op, text) => (op === "encode" ? encodeURIComponent(text) : decodeURIComponent(text))
+    }
+  };
+
+  function renderDevTool(box) {
+    let mode = "json";
+    let output = "";
+
+    box.innerHTML = `
+      <div class="tool-panel">
+        <h3>${t("dev_title")}</h3>
+        <div class="chip-row" role="group">
+          ${Object.entries(DEV_MODES).map(([key, item]) =>
+            `<button type="button" class="chip ${key === mode ? "active" : ""}" data-mode="${key}">${item.label}</button>`).join("")}
+        </div>
+        <div style="margin-top:12px">
+          <textarea class="tool-textarea" id="devInput" placeholder="${esc(t("dev_ph"))}"
+                    aria-label="${esc(t("dev_title"))}"></textarea>
+        </div>
+        <div class="tool-actions" id="devActions"></div>
+        <div class="tool-result" id="devResult"></div>
+        <div class="tool-actions">
+          <button type="button" class="btn" id="devCopy">${t("fmt_copy")}</button>
+        </div>
+      </div>`;
+
+    const input = $("#devInput", box);
+    const actions = $("#devActions", box);
+    const result = $("#devResult", box);
+
+    function drawActions() {
+      actions.innerHTML = DEV_MODES[mode].ops.map(([op, label], index) =>
+        `<button type="button" class="btn ${index === 0 ? "btn-primary" : ""}" data-op="${op}">${t(label)}</button>`).join("");
+    }
+
+    function clearResult() {
+      output = "";
+      result.textContent = "";
+      result.classList.remove("error");
+    }
+
+    box.addEventListener("click", event => {
+      const modeButton = event.target.closest("[data-mode]");
+      if (modeButton) {
+        mode = modeButton.dataset.mode;
+        $$("[data-mode]", box).forEach(el => el.classList.toggle("active", el === modeButton));
+        drawActions();
+        clearResult();
+        return;
+      }
+
+      const opButton = event.target.closest("[data-op]");
+      if (!opButton) return;
+
+      if (!input.value.trim()) {
+        toast(t("fmt_empty"), "error");
+        return;
+      }
+
+      clearResult();
+
+      try {
+        output = DEV_MODES[mode].run(opButton.dataset.op, input.value);
+        result.textContent = output;
+      } catch (error) {
+        output = "";
+        result.classList.add("error");
+        result.textContent = mode === "json"
+          ? `${t("dev_invalid")} (${error.message})`
+          : t("dev_invalid");
+      }
+    });
+
+    $("#devCopy", box).addEventListener("click", () => {
+      if (!output) {
+        toast(t("fmt_nocopy"), "error");
+        return;
+      }
+      copyText(output);
+    });
+
+    drawActions();
   }
 
   /* ---------- Directory (Language Resources + AI Directory uchun umumiy) ---------- */
